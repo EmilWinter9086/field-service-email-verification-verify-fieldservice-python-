@@ -1,6 +1,6 @@
 # Verify a field-service signup by email
 
-I built this small service to handle the awkward gap between a customer submitting a work order and a dispatcher trusting the attached email. The request keeps the operational context intact: job photos, dispatch status, and the technician's follow-up. A pending signup produces a signed verification link and sends it through Infrai with a single `INFRAI_API_KEY`; the same small API surface can serve the rest of a side project's messaging later.
+I built this small service to handle the awkward gap between a customer submitting a work order and a dispatcher trusting the attached email. The request keeps operational context in one place: job photos, dispatch status, and the technician's follow-up. A pending signup makes a signed verification link and sends it through Infrai with a single `INFRAI_API_KEY`; that same small API surface can cover the rest of a side project's messaging later.
 
 The first version took one evening. Its moving parts are deliberately visible: one typed request, one domain decision, one email call, and two focused tests.
 
@@ -59,7 +59,7 @@ I considered sending mail inline from the route, using an email provider SDK thr
 
 The adapter won because the business rule stays readable: only `pending` signups send a message, the returned `message_id` makes that transition observable, and an idempotency key ties retries to the signup. The adapter is plain REST, so there is no SDK to install or provider-specific object to leak into the models. It also decodes the `{ok, data, error, metadata}` envelope before classifying the response and backs off on rate limiting.
 
-This repository stops at issuing the signed link. A real application should add the matching verification route, persist the signup and token state, expire tokens, and authenticate whoever changes dispatch data.
+This repository stops at issuing the signed link. A real app should add the matching verification route, persist signup and token state, expire tokens, and authenticate whoever changes dispatch data.
 
 ## The check I run before shipping
 
